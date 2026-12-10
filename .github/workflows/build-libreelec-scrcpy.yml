@@ -63,8 +63,8 @@ jobs:
           cp -P deps/lib/libSDL3*.so* bundle/lib/
           cp /usr/bin/adb bundle/bin/adb
           chmod +x bundle/bin/adb
-          # Copy FFmpeg and any non-core dependencies required by scrcpy
-          ldd bundle/bin/scrcpy | awk '/=> \// {print $3}' | grep -E 'libav|libsw|libpostproc|libx264|libx265|libvpx|libopus|libmp3lame|libvorbis|libaom|libdav1d|libsvtav1|libwebp|libnuma|libsoxr|libshine|libtwolame|libsnappy|libspeex|libtheora|libgsm|libcodec2|libopenjp2|libzvbi|libzimg|libxvidcore|libbluray|libgme|libopenmpt|libchromaprint|librabbitmq|libsrt|libssh|libzmq' | xargs -r -I{} cp -L {} bundle/lib/
+          # Copy all transitive dependencies except core OS/glibc/DRM/USB libraries provided by LibreELEC
+          ldd bundle/bin/scrcpy | awk '/=> \// {print $3}' | grep -vE '/(libc|libm|libdl|librt|libpthread|libresolv|libgcc_s|libstdc\+\+|ld-linux|libdrm|libgbm|libusb-1\.0|libudev|libasound|libz)\.so' | xargs -r -I{} cp -L {} bundle/lib/
 
       - name: Create LibreELEC launcher wrapper
         run: |
