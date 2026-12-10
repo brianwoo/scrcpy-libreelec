@@ -39,11 +39,11 @@ jobs:
       - name: Print scrcpy version
         run: |
           echo "Building scrcpy version: ${{ inputs.scrcpy_version }}"
-          
+
       - name: Download prebuilt scrcpy-server
         run: |
           mkdir -p bundle/bin bundle/lib bundle/share/scrcpy
-          wget -q https://github.com/Genymobile/scrcpy/releases/download/{{ inputs.scrcpy_version }}/scrcpy-server-${{ inputs.scrcpy_version }} \
+          wget -q https://github.com/Genymobile/scrcpy/releases/download/${{ inputs.scrcpy_version }}/scrcpy-server-${{ inputs.scrcpy_version }} \
             -O bundle/share/scrcpy/scrcpy-server
 
       - name: Build scrcpy client
