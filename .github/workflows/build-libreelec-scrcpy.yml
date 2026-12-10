@@ -16,14 +16,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            build-essential cmake git pkg-config meson ninja-build wget unzip \
+            build-essential cmake git pkg-config meson ninja-build wget \
             libavcodec-dev libavdevice-dev libavformat-dev libavutil-dev \
             libswresample-dev libusb-1.0-0-dev libdrm-dev libgbm-dev \
-            libasound2-dev libudev-dev
+            libasound2-dev libudev-dev android-tools-adb
 
-      - name: Build SDL2 with KMSDRM support
+      - name: Build SDL3 with KMSDRM support
         run: |
-          git clone --depth 1 --branch release-2.30.11 https://github.com
+          git clone --depth 1 --branch release-3.4.22 https://github.com/libsdl-org/SDL.git
           cmake -S SDL -B SDL/build \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_INSTALL_PREFIX=$PWD/deps \
@@ -53,10 +53,10 @@ jobs:
           ninja -C scrcpy/build
           ninja -C scrcpy/build install
 
-      - name: Bundle SDL2 and standalone ARM64 ADB
+      - name: Bundle SDL3 and ARM64 ADB
         run: |
-          cp -P deps/lib/libSDL2*.so* bundle/lib/
-          wget -q https://github.com -O bundle/bin/adb
+          cp -P deps/lib/libSDL3*.so* bundle/lib/
+          cp /usr/bin/adb bundle/bin/adb
           chmod +x bundle/bin/adb
 
       - name: Create LibreELEC launcher wrapper
