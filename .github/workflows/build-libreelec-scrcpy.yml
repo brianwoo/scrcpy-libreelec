@@ -23,10 +23,11 @@ jobs:
 
       - name: Build SDL3 with KMSDRM support
         run: |
-          git clone --depth 1 --branch release-3.4.22 https://github.com/libsdl-org/SDL.git
+          git clone --depth 1 --branch release-3.4.22 https://github.com
           cmake -S SDL -B SDL/build \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_INSTALL_PREFIX=$PWD/deps \
+            -DSDL_UNIX_CONSOLE_BUILD=ON \
             -DSDL_KMSDRM=ON \
             -DSDL_OPENGLES=ON \
             -DSDL_X11=OFF \
