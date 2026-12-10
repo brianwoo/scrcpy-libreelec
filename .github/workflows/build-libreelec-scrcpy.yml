@@ -63,8 +63,8 @@ jobs:
           cp -P deps/lib/libSDL3*.so* bundle/lib/
           cp /usr/bin/adb bundle/bin/adb
           chmod +x bundle/bin/adb
-          # Copy all transitive dependencies except core OS/glibc/DRM/USB libraries provided by LibreELEC
-          ldd bundle/bin/scrcpy | awk '/=> \// {print $3}' | grep -vE '/(libc|libm|libdl|librt|libpthread|libresolv|libgcc_s|libstdc\+\+|ld-linux|libdrm|libgbm|libusb-1\.0|libudev|libasound|libz)\.so' | xargs -r -I{} cp -L {} bundle/lib/
+          # Copy all transitive dependencies for both scrcpy and adb except core OS/DRM/USB libraries provided by LibreELEC
+          ldd bundle/bin/scrcpy bundle/bin/adb | awk '/=> \// {print $3}' | sort -u | grep -vE '/(libc|libm|libdl|librt|libpthread|libresolv|libgcc_s|libstdc\+\+|ld-linux|libdrm|libgbm|libusb-1\.0|libudev|libasound|libz)\.so' | xargs -r -I{} cp -L {} bundle/lib/
 
       - name: Create LibreELEC launcher wrapper
         run: |
