@@ -1,0 +1,83 @@
+name: Build scrcpy Bundle for LibreELEC (ARM64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      scrcpy_version:
+        description: 'scrcpy for LibreELEC'
+        required: true
+        default: 'v5.0.1'
+
+jobs:
+  build-libreelec-bundle:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake git pkg-config meson ninja-build wget unzip \
+            libavcodec-dev libavdevice-dev libavformat-dev libavutil-dev \
+            libswresample-dev libusb-1.0-0-dev libdrm-dev libgbm-dev \
+            libasound2-dev libudev-dev
+
+      - name: Build SDL2 with KMSDRM support
+        run: |
+          git clone --depth 1 --branch release-2.30.11 https://github.com
+          cmake -S SDL -B SDL/build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX=$PWD/deps \
+            -DSDL_KMSDRM=ON \
+            -DSDL_OPENGLES=ON \
+            -DSDL_X11=OFF \
+            -DSDL_WAYLAND=OFF \
+            -DSDL_ALSA=ON
+          cmake --build SDL/build -j$(nproc)
+          cmake --install SDL/build
+
+      - name: Download prebuilt scrcpy-server
+        run: |
+          mkdir -p bundle/bin bundle/lib bundle/share/scrcpy
+          wget -q https://github.com/Genymobile/scrcpy/releases/download/{{ inputs.scrcpy_version }}/scrcpy-server-${{ inputs.scrcpy_version }} \
+            -O bundle/share/scrcpy/scrcpy-server
+
+      - name: Build scrcpy client
+        run: |
+          git clone --depth 1 --branch ${{ inputs.scrcpy_version }} https://github.com/Genymobile/scrcpy.git
+          PKG_CONFIG_PATH=$PWD/deps/lib/pkgconfig meson setup scrcpy/build scrcpy \
+            --buildtype=release \
+            --strip \
+            -Dcompile_server=false \
+            -Dprebuilt_server=$PWD/bundle/share/scrcpy/scrcpy-server \
+            --prefix=$PWD/bundle
+          ninja -C scrcpy/build
+          ninja -C scrcpy/build install
+
+      - name: Bundle SDL2 and standalone ARM64 ADB
+        run: |
+          cp -P deps/lib/libSDL2*.so* bundle/lib/
+          wget -q https://github.com -O bundle/bin/adb
+          chmod +x bundle/bin/adb
+
+      - name: Create LibreELEC launcher wrapper
+        run: |
+          cat << 'EOF' > bundle/run-scrcpy.sh
+          #!/bin/sh
+          DIR="$(cd "$(dirname "$0")" && pwd)"
+          export PATH="$DIR/bin:$PATH"
+          export LD_LIBRARY_PATH="$DIR/lib:$LD_LIBRARY_PATH"
+          export SCRCPY_SERVER_PATH="$DIR/share/scrcpy/scrcpy-server"
+          export SDL_VIDEODRIVER=kmsdrm
+          exec "$DIR/bin/scrcpy" "$@"
+          EOF
+          chmod +x bundle/run-scrcpy.sh
+
+      - name: Package bundle
+        run: |
+          tar -czvf scrcpy-libreelec-arm64.tar.gz -C bundle .
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: scrcpy-libreelec-arm64
+          path: scrcpy-libreelec-arm64.tar.gz
