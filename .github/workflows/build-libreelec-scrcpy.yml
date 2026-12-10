@@ -36,6 +36,10 @@ jobs:
           cmake --build SDL/build -j$(nproc)
           cmake --install SDL/build
 
+      - name: Print scrcpy version
+        run: |
+          echo "Building scrcpy version: ${{ inputs.scrcpy_version }}"
+          
       - name: Download prebuilt scrcpy-server
         run: |
           mkdir -p bundle/bin bundle/lib bundle/share/scrcpy
